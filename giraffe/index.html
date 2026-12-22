@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giraffe Coffee: кофейни в Бишкеке и регионах</title>
+<meta name="description" content="Концепт сайта Giraffe Coffee: зимнее меню, 3D-стаканы, еда, сертификаты и 49 точек с кнопками 2ГИС.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%238fcbf4'/%3E%3Cpath d='M5 6l9-2 2 8-8 3zM19 4l8 2-1 9-8-2zM4 18l9-2 3 10-9 2zM19 16l9 2-3 10-7-2z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700&family=Unbounded:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--sky:#8fcbf4;--low:#d9effb;--leaf:#12492f;--red:#d62f2a;--gis:#137a1a;--k:#000;--w:#fff;--disp:"Unbounded","Arial Black",sans-serif;--body:"Onest",system-ui,sans-serif;--pad:clamp(1.1rem,4vw,3.5rem);--neck:clamp(84px,17vw,230px)}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font:400 1.0625rem/1.5 var(--body);color:var(--k);background:var(--sky);overflow-x:clip}
+a{color:inherit} button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+#page{position:relative;background:linear-gradient(var(--sky),var(--low) 82%)}
+#beast{position:absolute;top:0;right:0;height:100%;width:100%;pointer-events:none;overflow:visible}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:.45rem;padding:1rem var(--pad);pointer-events:none} header a{pointer-events:auto}
+.logo{font:800 1.3rem/1 var(--disp);text-decoration:none;background:var(--w);padding:.85rem 1.1rem;border-radius:22px 17px 24px 15px}
+header nav{display:flex;gap:.45rem} header nav a{display:flex;align-items:center;gap:.4rem;min-height:46px;padding:.4rem 1.05rem;background:var(--w);border-radius:17px 22px 16px 23px;text-decoration:none;font-weight:600} header nav a:hover{background:var(--k);color:var(--w)} header nav a.g{background:var(--gis);color:var(--w)} .pin{width:1.15em;height:1.15em;flex:none}
+main{position:relative;z-index:1}
+.wrap{width:calc(100% - var(--neck) - var(--pad)*1.6);padding-left:var(--pad)}
+.hero{min-height:calc(100svh - 80px);display:flex;flex-direction:column;justify-content:center;padding-bottom:9vh}
+h1{font:800 clamp(2.5rem,7.6vw,7.6rem)/1 var(--disp);letter-spacing:-.035em;max-width:7.4em}
+.hero p{max-width:34ch;margin-top:1.5rem;font-size:1.2rem}
+.acts{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.8rem}
+.btn{display:inline-flex;align-items:center;min-height:52px;padding:.6rem 1.5rem;border-radius:26px 20px 28px 18px;background:var(--k);color:var(--w);font-weight:700;text-decoration:none;border:0;cursor:pointer}
+.btn.alt{background:var(--w);color:var(--k)}
+h2{font:800 clamp(1.9rem,4.4vw,4.1rem)/1.05 var(--disp);letter-spacing:-.03em;text-wrap:balance}
+section{padding-block:clamp(4rem,10vw,9.5rem);scroll-margin-top:3rem}
+::selection{background:var(--k);color:var(--w)}
+/* Стакан под носом у жирафа */
+#nose{position:absolute;z-index:1;touch-action:pan-y;cursor:grab}
+/* Зимнее меню: стакан крутится, список переключает напиток */
+.bar{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(1rem,3vw,3rem);align-items:center;margin-top:1.5rem}
+#big{width:100%;height:clamp(25rem,74vh,46rem);display:block;touch-action:pan-y;cursor:grab} #big:active,#nose:active{cursor:grabbing}
+.pick{list-style:none;padding:0} .pick button{display:block;width:100%;text-align:left;border:0;background:none;padding:.85rem 1.2rem;border-radius:26px 20px 28px 18px;cursor:pointer}
+.pick b{display:block;font:700 clamp(1.15rem,1.75vw,1.6rem)/1.2 var(--body)} .pick span{font-variant-numeric:tabular-nums}
+.pick button:hover{background:rgb(255 255 255/.55)} .pick [aria-pressed=true]{background:var(--w)}
+/* Подбор: лишние напитки гаснут */
+.words{display:flex;flex-wrap:wrap;gap:.35em .7em;list-style:none;padding:0;margin-top:2rem;font:500 clamp(1.15rem,2.35vw,2.3rem)/1.25 var(--disp);letter-spacing:-.02em}
+.words li{transition:opacity .25s} .words .off{opacity:.16}
+/* Еда: крона, за которой проходит шея */
+.food{position:relative;background:var(--leaf);color:var(--w);padding-inline:var(--pad);margin-block:clamp(3rem,6vw,6rem)}
+.food::before,.food::after{content:"";position:absolute;left:0;right:0;height:58px;background:radial-gradient(ellipse 62px 56px at 50% 100%,var(--leaf) 98%,transparent) 0 0/100px 58px,radial-gradient(ellipse 46px 40px at 50% 100%,var(--leaf) 98%,transparent) 37px 18px/100px 58px} .food::before{bottom:calc(100% - 1px)} .food::after{top:calc(100% - 1px);transform:scaleY(-1)}
+.food>p{margin-top:1rem;max-width:52ch}
+.eat{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:clamp(2rem,5vw,5.5rem);margin-top:clamp(2rem,5vw,4.5rem)}
+.eat h3{font:500 clamp(1.25rem,1.9vw,1.75rem)/1.2 var(--disp);margin-bottom:1rem} .eat ul{list-style:none;padding:0} .eat li{padding:.42rem 0}
+.bowls li{display:flex;justify-content:space-between;gap:1.5rem;align-items:baseline;font-size:clamp(1.2rem,1.8vw,1.7rem);font-weight:600;padding:.7rem 0} .bowls li+li{border-top:2px solid #2c6a4b} .bowls span{font-variant-numeric:tabular-nums}
+.am{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem clamp(2rem,5vw,5rem);margin-top:clamp(2.5rem,5vw,4.5rem);padding-top:2.2rem;border-top:2px solid #2c6a4b} .am h3{margin-bottom:.4rem}
+/* Ночь */
+.all{position:relative;overflow:hidden;background:var(--k);color:var(--w);padding-inline:var(--pad)} .all h2{font-size:clamp(2.2rem,7vw,7.4rem);line-height:1} .all p{margin-top:1.4rem;max-width:44ch;font-size:1.2rem} .all :focus-visible{outline-color:var(--sky)}
+.btn.g{background:var(--gis);color:var(--w);gap:.55rem} .btn:hover{filter:brightness(1.16)} .btn.alt:hover{filter:none;background:var(--k);color:var(--w)}
+.eyes{position:absolute;right:6%;bottom:16%;width:clamp(9rem,24vw,25rem);animation:wide 6s infinite;transform-origin:50% 60%} @keyframes wide{0%,92%,100%{scale:1 1}95%{scale:1 .06}}
+/* Сертификат */
+.gift{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(2rem,5vw,5rem);align-items:center} .gift p{margin-top:1rem;max-width:40ch}
+.card{aspect-ratio:1.62;border-radius:34px 26px 36px 22px;background:var(--w);position:relative;overflow:hidden;rotate:-3deg} .card svg{position:absolute;inset:0;width:100%;height:100%} .card output{position:absolute;left:8%;bottom:9%;background:var(--w);padding:.7rem 1.2rem;border-radius:22px 17px 24px 15px;font:800 clamp(1.7rem,3.3vw,3.2rem)/1 var(--disp)}
+/* Поиск точки */
+.find{display:grid;gap:1rem;margin-top:2rem}
+.find input[type=search]{width:100%;min-height:60px;padding:.6rem 1.3rem;border:3px solid var(--k);border-radius:26px 20px 28px 18px;background:var(--w);font-size:1.15rem}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.chips button{min-height:44px;padding:.4rem 1.1rem;border:0;border-radius:18px 22px 16px 24px;background:var(--w);cursor:pointer}
+.chips [aria-pressed=true]{background:var(--k);color:var(--w)}
+#count{font-weight:700}
+#list{list-style:none;padding:0;max-height:46rem;overflow:auto;scrollbar-color:var(--k) var(--low);background:var(--w);border-radius:34px 26px 36px 22px;padding:.6rem clamp(1rem,2.5vw,2rem)}
+#list li{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto;gap:.2rem 1.2rem;padding:.95rem 0;align-items:baseline}
+#list li+li{border-top:2px solid var(--low)}
+#list strong{display:block;font-size:1.12rem} #list .st{font-weight:700;color:var(--leaf)} #list .st.no{color:#8b1512}
+#list a{font-variant-numeric:tabular-nums;white-space:nowrap} #list .go{display:flex;flex-wrap:wrap;gap:.4rem .9rem;align-items:center;justify-content:flex-end} #list .go .g{display:inline-flex;align-items:center;gap:.35rem;min-height:44px;padding:.3rem .95rem;background:var(--gis);color:var(--w);border-radius:18px 22px 16px 24px;text-decoration:none;font-weight:700} #list .go .g:hover{background:#0e6314} #list .t{padding:.6rem 0}
+.biz .acts{margin-top:1.5rem} .biz p{margin-top:1rem;max-width:44ch}
+.biz{padding-bottom:clamp(9rem,20vw,17rem)}
+footer{position:relative;z-index:2;background:var(--leaf);color:var(--w);padding:2.4rem var(--pad)} footer p{max-width:72ch}
+@media(max-width:820px){
+  header{padding:.8rem var(--pad)} header nav a:not(.g){display:none}
+  .all{padding-bottom:9rem} .eyes{bottom:2rem;width:8.5rem}
+  .bar,.eat,.am,.gift{grid-template-columns:1fr} #big{height:23rem} #list .go{justify-content:flex-start}
+  .hero{justify-content:flex-end;padding-bottom:7vh;min-height:calc(100svh - 80px)}
+  .wrap{width:calc(100% - var(--neck) - .4rem)}
+  h1{font-size:clamp(2.1rem,10.4vw,4.4rem)}
+  #list li{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#head,#lid,.eyes{animation:none!important}}
+#head{transform-box:fill-box;transform-origin:85% 95%;animation:nod 7s ease-in-out infinite}
+@keyframes nod{0%,100%{rotate:0deg}50%{rotate:-2.4deg}}
+#lid{animation:blink 5.5s infinite} @keyframes blink{0%,94%,100%{opacity:0}96%,98%{opacity:1}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="pin" viewBox="0 0 24 24"><path d="M12 2a8 8 0 0 0-8 8c0 5.400 6.200 8.300 7.300 12h1.400C13.800 18.300 20 15.400 20 10a8 8 0 0 0-8-8zm0 5a3 3 0 1 1 0 6 3 3 0 0 1 0-6z" fill="currentColor" fill-rule="evenodd"/></symbol></svg>
+<div id="page">
+  <svg id="beast" aria-hidden="true"></svg><canvas id="nose" aria-hidden="true"></canvas>
+  <header><a class="logo" href="#page">Giraffe</a><nav aria-label="Разделы"><a href="#winter">Зима</a><a href="#food">Еда</a><a href="#gift">Подарки</a><a href="#find">Адреса</a><a class="g" href="https://2gis.kg/bishkek/search/Giraffe%20Coffee" target="_blank" rel="noopener"><svg class="pin" aria-hidden="true"><use href="#pin"/></svg>2ГИС</a></nav></header>
+  <main>
+    <section class="hero wrap"><h1>Всегда на высоте</h1><p>49 кофеен и точек навынос: в Бишкеке, на Дордое, в аэропорту, Токмоке, Караколе, Балыкчы и Кара-Балте.</p><div class="acts"><a class="btn" href="#find">Найти кофейню</a><a class="btn alt" href="#winter">Посмотреть новинки</a></div></section>
+    <section class="wrap" id="winter"><h2>Зимой греемся этим</h2><div class="bar"><canvas id="big" tabindex="0" role="img" aria-label="3D-стакан с выбранным напитком. Стрелки влево и вправо поворачивают его"></canvas><ul class="pick" id="pick"></ul></div></section>
+    <section class="wrap" id="choose"><h2>Что тебе налить?</h2><div class="chips" id="want" style="margin-top:1.6rem"></div><ul class="words" id="words"></ul><p id="wc" role="status" style="margin-top:1.6rem;font-weight:700"></p></section>
+    <section class="food" id="food"><h2>Жираф ест листья, ты ешь боул</h2><p>Состав меню и цены на сегодня уточни по телефону кофейни.</p>
+      <div class="eat"><div class="bowls"><h3>Боулы</h3><ul><li>С сёмгой и брокколи<span>650</span></li><li>С креветками<span>620</span></li><li>С курицей и авокадо<span>550</span></li><li>Тако-боул с куриной грудкой<span>420</span></li><li>Хумус с грибами от шефа<span>380</span></li></ul><p style="margin-top:.8rem">Цены в сомах, по меню мая 2025 года.</p></div>
+      <div><h3>Салаты</h3><ul><li>Цезарь с курицей, креветками или сёмгой</li><li>С грушей и лососем</li><li>С креветками и начос</li><li>С индейкой и авокадо</li><li>С яйцом пашот</li><li>Греческий</li></ul></div>
+      <div><h3>Горячее</h3><ul><li>Мясо по-тайски</li><li>Бефстроганов из говядины</li><li>Форель под сливочным соусом</li><li>Куриные медальоны с грибами и пюре</li><li>Ньокки с сёмгой или грибами</li><li>Вареники с картошкой или творогом</li></ul></div></div>
+      <div class="am"><div><h3>Завтрак по-английски</h3><p>Глазунья из двух яиц, говяжьи сосиски, драники и тосты.</p></div><div><h3>По-американски</h3><p>Панкейки, яйцо пашот, говяжьи сосиски и тосты.</p></div><div><h3>По-венски</h3><p>Вафли с сиропом и фруктами, яйцо Бенедикт с сёмгой или беконом.</p></div></div></section>
+    <section class="wrap" id="find"><h2>Где выпить кофе</h2>
+      <div class="find"><input type="search" id="q" placeholder="Улица, район или ТЦ" aria-label="Поиск по адресу"><div class="chips" id="chips"></div><p id="count" role="status"></p><ul id="list" tabindex="0" aria-label="Список точек"></ul></div></section>
+    <section class="all"><svg class="eyes" viewBox="0 0 420 170" aria-hidden="true"><g fill="#fff"><ellipse cx="95" cy="95" rx="78" ry="66"/><ellipse cx="325" cy="95" rx="78" ry="66"/></g><g><circle cx="78" cy="100" r="37"/><circle cx="308" cy="100" r="37"/></g><g fill="#fff"><circle cx="64" cy="86" r="12"/><circle cx="294" cy="86" r="12"/></g><path d="M40 42 20 14M72 28 62 2M108 26 112 0M270 42 250 14M302 28 292 2M338 26 342 0" stroke="#fff" stroke-width="9" stroke-linecap="round"/></svg><h2>Медерова, 81 не закрывается</h2><p>Кофейня работает круглые сутки, внутри можно сесть. Ночью открыта и точка в аэропорту Манас.</p><div class="acts"><a class="btn g" href="https://2gis.kg/bishkek/firm/70000001027438208" target="_blank" rel="noopener"><svg class="pin" aria-hidden="true"><use href="#pin"/></svg>Медерова в 2ГИС</a><a class="btn alt" href="tel:+996703333375">Позвонить 0703 333 375</a></div></section>
+    <section class="wrap gift" id="gift"><div><h2>Подари кофе</h2><p>Сертификаты бывают на четыре суммы. Выбери свою, а купить поможет страница бренда.</p><div class="chips" id="sum" style="margin-top:1.4rem"></div><div class="acts"><a class="btn" href="https://taplink.cc/giraffecoffeebishkek" target="_blank" rel="noopener">Где купить сертификат</a></div></div><div class="card"><svg id="cardart" viewBox="0 0 648 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><output id="cardsum"></output></div></section>
+    <section class="wrap biz"><h2>Открой свой Giraffe</h2><p>Сеть продаёт франшизу, кофе оптом и мерч. Ещё у неё есть приложение с бонусами. Контакты собраны на странице бренда.</p><div class="acts"><a class="btn" href="https://taplink.cc/giraffecoffeebishkek" target="_blank" rel="noopener">Узнать про франшизу и опт</a><a class="btn alt" href="https://www.instagram.com/giraffe_coffee/" target="_blank" rel="noopener">Открыть Instagram</a></div></section>
+  </main>
+</div>
+<footer><p>Это дизайн-концепт, а не официальный сайт Giraffe Coffee. Зимние напитки, цены и адреса взяты из Instagram и Taplink бренда в декабре 2026 года. Обычное меню собрано по фото гостей в 2ГИС за 2023 и 2025 годы, оно могло измениться. Стаканы и украшения нарисованы в 3D.</p></footer>
+
+<script>
+const $=s=>document.querySelector(s);
+/* ---------- Напитки ---------- */
+const CUPS=[['Капучино «Имбирный пряник»','230 / 360 / 400'],['Глинтвейн без алкоголя','260 / 290'],['Гранатовый бамбл','280 / 330 / 390'],['Раф «Малина»','320 / 370 / 420'],['Сливочный таро с коллагеном','330']];
+$('#pick').innerHTML=CUPS.map(([n,p],i)=>`<li><button aria-pressed="${!i}"><b>${n}</b><span>${p} сом</span></button></li>`).join('');
+$('#pick').onclick=e=>{const x=e.target.closest('button');if(!x)return;[...document.querySelectorAll('#pick button')].forEach((y,i)=>{y.setAttribute('aria-pressed',y===x);if(y===x)dispatchEvent(new CustomEvent('cup',{detail:i}))})};
+/* Обычное меню: [название, кофе, молочное, есть безлактозная версия] */
+const D=[['Эспрессо доппио',1,0,0],['Американо',1,0,0],['Капучино',1,1,1],['Латте',1,1,1],['Фильтр-кофе из Эфиопии',1,0,0],['Латте с сиропом',1,1,0],['Латте «Малина и белый шоколад»',1,1,0],['Латте «Солёная карамель»',1,1,0],['Сырный латте',1,1,0],['Мокка',1,1,0],['Мока-минт',1,1,0],['Раф',1,1,0],['Лавандовый раф',1,1,0],['Апельсиновый раф',1,1,0],['Американо имбирь-апельсин',1,0,0],['Матча-латте',0,1,1],['Матча-латте с кофе',1,1,0],['Ванильный матча-латте',0,1,0],['Какао',0,1,1],['Горячий шоколад',0,1,0],['Стимер',0,1,0]];
+const W={'Всё':()=>1,'Чёрный кофе':d=>d[1]&&!d[2],'Кофе с молоком':d=>d[1]&&d[2],'Без кофе':d=>!d[1],'Можно без лактозы':d=>d[3]};
+$('#words').innerHTML=D.map(d=>`<li>${d[0]}</li>`).join('');$('#want').innerHTML=Object.keys(W).map((k,i)=>`<button aria-pressed="${!i}">${k}</button>`).join('');
+function want(k){let n=0;D.forEach((d,i)=>{const y=W[k](d);n+=!!y;const l=$('#words').children[i];l.classList.toggle('off',!y);l.setAttribute('aria-hidden',!y)});$('#wc').textContent=`Подходит: ${n} из ${D.length}`}
+$('#want').onclick=e=>{const x=e.target.closest('button');if(!x)return;[...$('#want').children].forEach(y=>y.setAttribute('aria-pressed',y===x));want(x.textContent)};want('Всё');
+const SUM=[500,1000,2000,3000];$('#sum').innerHTML=SUM.map((s,i)=>`<button aria-pressed="${i===1}">${s} сом</button>`).join('');$('#cardsum').textContent='1000 сом';
+$('#sum').onclick=e=>{const x=e.target.closest('button');if(!x)return;[...$('#sum').children].forEach(y=>y.setAttribute('aria-pressed',y===x));$('#cardsum').textContent=x.textContent};
+
+/* ---------- Точки: [название, адрес, открытие, закрытие, телефон, с посадкой, открытие в выходные] ---------- */
+const T=(n,a,t='',o=7,c=23,w=8)=>[n,a,o,c,t,0,w], K=(n,a,t='',o=7,c=24,w=8)=>[n,a,o,c,t,1,w];
+const S=[K('Медерова','Медерова 81','0703 333 375',0,24,0),K('Боконбаева','Боконбаева 101','0703 333 398'),K('БЦ Royal','Абдумомунова 282','0502 773 333'),K('Горького','Горького 172 (Анкара 328)','0557 333 399'),K('ЖК Дипломат','Айтматова 153','0503 021 444'),K('Dordoi Plaza','Чуй 296','0708 330 033',10,24,10),K('Cosmopark','Юнусалиева 40а, 2 этаж','0557 553 333',10,24,10),K('Каралаева','Каралаева 62/7','0501 533 333'),
+T('Исанова','Киевская 134','0557 337 700'),T('Beta Stores I','Чуй 150а/2','',8,20),T('Beta Stores II','Юнусалиева 171/3'),T('5 мкр','Юнусалиева 160а','0504 906 333'),T('8 мкр','Абдрахманова 205','0555 990 633'),T('ТЦ Ала-Арча','Айтматова 163','0999 104 785'),T('Ак Кеме','Айтматова 249','0555 884 153'),T('12 мкр','Жетикашкаевой 29/1'),T('БЦ Лондон','Токомбаева 9Б','0709 330 013',8,20),T('Магнум','Ахунбаева 127/1','0708 553 333',8,20),T('Эркиндик','Эркиндик 23','0705 113 333'),T('Раззакова','Боконбаева 113'),T('Bishkek City','Суюмбаева 142/2','0557 291 225'),T('Суюмбаева','Суюмбаева 51','0703 030 353'),T('ЖМ Кок-Жар','Кок-Жаңгак 47а','0708 600 034'),T('Панорама','Курманжан Датка 18','0550 224 411'),T('Браво','Абдрахманова 85А','0708 223 333'),T('Аламедин','Аламедин-1, 60/1'),T('Тунгуч','Анкара 55','0990 450 039'),T('Чапаева','Ахунбаева 180','0500 053 691'),T('Джал-23','Тыналиева 94а','0704 777 788'),T('Дружба','Абдрахманова 337','0704 773 333'),T('Bishkek Park','Киевская 148, 2 этаж','',10,22,10),T('Манаса 40','Айтматова 413','0700 608 707'),T('БЦ Ордо','Абдрахманова 334','0707 337 753',9,18,9),T('ЦУМ','Чуй 155, 1 этаж','',10,20,10),T('ГУМ','Чуй 302','0880 733 733'),T('Площадь Ала-Тоо','Чуй 316','0559 799 199'),T('Баткен, Комфорт','Шабдан Баатыра 19/5','0502 240 745',8,20),T('Дордой','Центральный проход, 1В','0555 909 044',8,17),T('Дордой-2','Шымкентская стоянка','0556 909 043',8,17),T('Дордой Джунхай','Рынок Дордой, 14','0880 909 046',8,18),T('Дордой Кожзавод','Хвойная 64/2','0507 908 044'),T('Аэропорт Манас','Манаса 105','',0,24,0),T('КПП Ала-Арча','Кашка-Суу, Ала-Арча 1/2Б','',9,21,9),
+T('Сокулук','Фрунзе 161','0999 252 662'),T('Кара-Балта','Кожомбердиева 80','0556 757 527'),T('Токмок, Объездная','Советская 152','0703 024 222'),T('Токмок, Бурана','Советская 150','0700 176 111'),K('Каракол','Жусаева 135','0550 111 099'),T('Балыкчы','Абдрахманова 8','0501 985 502',8,22)];
+/* id точек в 2ГИС; где адрес не совпал один в один, кнопка открывает поиск */
+const G={'Медерова':'1027438208','Боконбаева':'1039961248','БЦ Royal':'1102784505','Горького':'1047103551','ЖК Дипломат':'1118994384','Dordoi Plaza':'1064240334','Cosmopark':'1092840412','Каралаева':'1092460357','Исанова':'1120816994','Beta Stores II':'1026718980','8 мкр':'1113298845','ТЦ Ала-Арча':'1032795246','Ак Кеме':'1117168646','12 мкр':'1021008478','Магнум':'1060525498','Эркиндик':'1069365904','Раззакова':'1114728342','Bishkek City':'1033447044','Суюмбаева':'1114785162','ЖМ Кок-Жар':'1099681189','Панорама':'1105740693','Браво':'1081878687','Аламедин':'1084291634','Тунгуч':'1113164165','Чапаева':'1084337754','Джал-23':'1100055147','Дружба':'1099006849','Bishkek Park':'1100209610','Манаса 40':'1104975095','БЦ Ордо':'1075425334','ЦУМ':'1031615116','ГУМ':'1115636663','Площадь Ала-Тоо':'1100208910','Баткен, Комфорт':'1100208859','Дордой':'1101706231','Аэропорт Манас':'1038501595','КПП Ала-Арча':'1118459273','Сокулук':'1092460425','Кара-Балта':'1105496442','Токмок, Объездная':'1036671253','Токмок, Бурана':'1101020635','Балыкчы':'1102628303'};
+const gis=s=>G[s[0]]?'https://2gis.kg/bishkek/firm/7000000'+G[s[0]]:'https://2gis.kg/bishkek/search/'+encodeURIComponent('Giraffe Coffee '+s[1]);
+const b=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bishkek',hour:'2-digit',minute:'2-digit',weekday:'short',hourCycle:'h23'}).formatToParts(new Date()).map(p=>[p.type,p.value])),H=+b.hour+b.minute/60,we=/Sat|Sun/.test(b.weekday);
+const op=s=>we?s[6]:s[2],on=s=>H>=op(s)&&H<s[3],hh=h=>String(h%24).padStart(2,'0')+':00',norm=s=>s.toLowerCase().replace(/ё/g,'е');
+const F={'Открыто сейчас':on,'Круглосуточно':s=>s[2]===0&&s[3]===24,'С посадкой':s=>s[5]},act=new Set();
+$('#chips').innerHTML=Object.keys(F).map(k=>`<button aria-pressed="false">${k}</button>`).join('');
+$('#chips').onclick=e=>{const x=e.target.closest('button');if(!x)return;const k=x.textContent;act.has(k)?act.delete(k):act.add(k);x.setAttribute('aria-pressed',act.has(k));list()};
+$('#q').oninput=list;
+function list(){const q=norm($('#q').value.trim()),r=S.filter(s=>norm(s[0]+' '+s[1]).includes(q)&&[...act].every(k=>F[k](s)));
+  $('#count').textContent=r.length?`Нашлось: ${r.length}`:'Ничего не нашлось. Попробуй другую улицу или убери фильтр.';
+  $('#list').hidden=!r.length;$('#list').innerHTML=r.map(s=>`<li><span><strong>${s[0]}</strong>${s[1]}</span><span><span class="st ${on(s)?'':'no'}">${on(s)?'Открыто':'Закрыто'}</span><br>${s[2]===0?'круглосуточно':hh(op(s))+'–'+hh(s[3])}</span><span class="go">${s[4]?`<a class="t" href="tel:+996${s[4].replace(/\s/g,'').slice(1)}">${s[4]}</a>`:''}<a class="g" href="${gis(s)}" target="_blank" rel="noopener" aria-label="${s[0]} в 2ГИС"><svg class="pin" aria-hidden="true"><use href="#pin"/></svg>2ГИС</a></span></li>`).join('')}
+list();
+
+/* ---------- Жираф: пятна это диаграмма Вороного, обрезанная по силуэту ---------- */
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+function patches(x0,y0,w,h,s,gap){const cols=Math.ceil(w/s)+2,rows=Math.ceil(h/s)+2,pt=[];
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)pt.push([x0+(c-.5+(r%2)*.5+(rnd()-.5)*.55)*s,y0+(r-.5+(rnd()-.5)*.55)*s]);
+  return pt.map((p,i)=>{const r=Math.floor(i/cols),c=i%cols;let poly=[[-1,-1],[1,-1],[1,1],[-1,1]].map(k=>[p[0]+k[0]*s*1.5,p[1]+k[1]*s*1.5]);
+    for(let dr=-2;dr<=2;dr++)for(let dc=-2;dc<=2;dc++){const R=r+dr,C=c+dc;if((!dr&&!dc)||R<0||C<0||R>=rows||C>=cols)continue;
+      const q=pt[R*cols+C],dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy),m=L/2-gap/2,f=v=>((v[0]-p[0])*dx+(v[1]-p[1])*dy)/L-m,out=[];
+      poly.forEach((A,k)=>{const B=poly[(k+1)%poly.length],a=f(A),d=f(B);if(a<=0)out.push(A);if(a*d<0){const t=a/(a-d);out.push([A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t])}});poly=out;if(poly.length<3)return''}
+    const mid=(A,B)=>[(A[0]+B[0])/2,(A[1]+B[1])/2].map(v=>v.toFixed(1)).join(' ');
+    return`M${mid(poly[poly.length-1],poly[0])}`+poly.map((A,k)=>`Q${A.map(v=>v.toFixed(1)).join(' ')} ${mid(A,poly[(k+1)%poly.length])}`).join('')+'Z'}).join('')}
+function beast(){const P=$('#page'),W=P.clientWidth,Ht=P.offsetHeight,N=parseFloat(getComputedStyle(document.querySelector('.wrap')).width),small=W<=820,vh=innerHeight;seed=7;
+  const nw=small?Math.max(84,W*.17):Math.min(230,Math.max(84,W*.17)),k=small?nw/150:nw/175,cx=W-nw*(small?.62:.85),hy=small?vh*.12:vh*.15,top=hy+215*k,bw=nw*.42,tw=62*k;
+  const edge=`C${W+10} ${Ht*.3} ${cx+tw+8*k} ${top+260*k} ${cx+tw} ${hy+44*k}`;
+  const neck=`M${cx-tw} ${hy+132*k}C${cx-tw-6*k} ${top+260*k} ${cx-bw} ${Ht*.4} ${cx-bw} ${Ht+4}H${W+40}V${Ht*.45}${edge}Z`;
+  const z=$('#nose'),zw=small?158:Math.min(430,W*.29),zh=small?186:Math.min(vh-hy-250*k+70,440);Object.assign(z.style,{left:cx-(small?232:226)*k-zw/2+'px',top:hy+(small?176:178)*k+'px',width:zw+'px',height:Math.max(small?180:200,zh)+'px'});
+  const s=$('#beast');s.setAttribute('viewBox',`0 0 ${W} ${Ht}`);
+  s.innerHTML=`<defs><clipPath id="nc"><path d="${neck}"/></clipPath><clipPath id="hc"><path d="M66-58C40-98-14-112-62-84-110-58-168-6-206 26-236 50-232 88-196 96-150 106-96 92-58 86-10 76 40 40 66-20Z"/></clipPath></defs>
+  <path d="M${W+40} ${Ht*.45}${edge}" fill="none" stroke="#000" stroke-width="${36*k}" stroke-dasharray="${15*k} ${5*k}"/>
+  <path d="${neck}" fill="#fff"/><path d="${patches(cx-bw-20,hy,W-cx+bw+60,Ht-hy+40*k,nw*.36,nw*.055)}" clip-path="url(#nc)"/>
+  <g transform="translate(${cx} ${hy+90*k}) scale(${k})"><g id="head">
+    <path d="M18-84 8-156" stroke="#000" stroke-width="15" stroke-linecap="round"/><circle cx="7" cy="-160" r="15"/>
+    <path d="M-20-92-36-158" stroke="#000" stroke-width="15" stroke-linecap="round"/><circle cx="-37" cy="-162" r="15"/>
+    <path d="M50-62C84-104 122-104 140-92 134-62 96-36 58-36Z" fill="#fff"/><path d="M66-62C88-84 108-88 122-84 114-68 92-54 70-50Z"/>
+    <path d="M66-58C40-98-14-112-62-84-110-58-168-6-206 26-236 50-232 88-196 96-150 106-96 92-58 86-10 76 40 40 66-20Z" fill="#fff" stroke="#fff" stroke-width="9" stroke-linejoin="round"/>
+    <path d="${patches(-60,-110,150,280,48,8)}" clip-path="url(#hc)" transform="translate(0 0)"/>
+    <path d="M-62-84C-110-58-168-6-206 26-236 50-232 88-196 96-150 106-96 92-58 86-44 40-40-30-62-84Z" fill="#fff"/>
+    <path d="M-196 20C-236 50-234 90-196 97-172 102-150 98-130 95-140 66-160 36-196 20Z"/>
+    <path d="M-212 54q8-8 14 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-206 80C-184 84-168 80-152 70" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <ellipse cx="-66" cy="-34" rx="17" ry="20"/><circle cx="-72" cy="-41" r="6" fill="#fff"/><path id="lid" d="M-86-34a20 23 0 0 1 40 0a20 23 0 0 1-40 0z" fill="#fff" opacity="0"/>
+    <path d="M-82-48-98-58M-76-56-88-70M-66-59-72-75" stroke="#000" stroke-width="6" stroke-linecap="round"/>
+  </g></g>`}
+beast();seed=21;$('#cardart').innerHTML=`<path d="${patches(-20,-20,690,440,104,15)}"/>`;let tm;new ResizeObserver(()=>{clearTimeout(tm);tm=setTimeout(beast,120)}).observe($('#page'));
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches,TAU=Math.PI*2,rr=(a,b)=>a+(b-a)*rnd();
+const M=(color,roughness=.5,o={})=>new THREE.MeshPhysicalMaterial({color,roughness,...o});
+const tex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+const sh=m=>{m.castShadow=m.receiveShadow=true;return m},put=(m,x,y,z,rx=0,ry=0,rz=0)=>{m.position.set(x,y,z);m.rotation.set(rx,ry,rz);return m};
+const lathe=(p,m)=>sh(new THREE.Mesh(new THREE.LatheGeometry(p.map(q=>new THREE.Vector2(...q)),96),m));
+const H=2.7,R=y=>.76+y/H*.34,L=2.36;
+await document.fonts.load('800 100px Unbounded','Giraffe').catch(()=>{});
+const badge=(x,cx,cy)=>{x.fillStyle='#fff';x.beginPath();x.ellipse(cx,cy,250,176,0,0,TAU);x.fill();x.fillStyle='#000';x.textAlign='center';x.textBaseline='middle';x.font='800 92px Unbounded,"Arial Black"';x.fillText('Giraffe',cx,cy+4)};
+seed=5;const spots=patches(-40,-40,2128,1000,205,30);
+const paper=()=>tex(2048,920,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#0a0a0a';x.fill(new Path2D(spots));badge(x,w/2,h*.53)});
+const only=()=>tex(2048,920,(x,w,h)=>badge(x,w/2,h*.53));
+const top=(c,f,o={})=>{const m=new THREE.Mesh(new THREE.CircleGeometry(R(L)-.05,72),M('#fff',.42,{map:tex(512,512,(x,w)=>{x.fillStyle=c;x.fillRect(0,0,w,w);f(x,w)}),...o}));m.rotation.x=-Math.PI/2;m.position.y=L;m.receiveShadow=true;return m};
+const swirl=(x,w,s,n=3)=>{x.strokeStyle=s;x.lineCap='round';x.lineWidth=20;x.beginPath();for(let i=0;i<=240;i++){const a=i/240*TAU*n,r=i/240*w*.4;x.lineTo(w/2+Math.cos(a)*r,w/2+Math.sin(a)*r)}x.stroke()};
+const dust=(x,w,c,n)=>{x.fillStyle=c;for(let i=0;i<n;i++){const a=rr(0,TAU),r=w*.4*Math.sqrt(rnd());x.beginPath();x.arc(w/2+Math.cos(a)*r,w/2+Math.sin(a)*r,rr(.8,3),0,TAU);x.fill()}};
+function cup(glass){const g=new THREE.Group();
+  if(glass){const gm=M('#fff',.05,{transparent:true,opacity:.2,clearcoat:1,side:2,depthWrite:false});const s=lathe([[0,0],[R(0),0],[R(H),H]],gm);s.castShadow=false;s.renderOrder=3;g.add(s);
+    const lg=new THREE.LatheGeometry([[0,.05],...Array.from({length:30},(_,i)=>{const y=.05+(L-.05)*i/29;return[R(y)-.05,y]})].map(q=>new THREE.Vector2(...q)),80),p=lg.attributes.position,c=new Float32Array(p.count*3),k=new THREE.Color(),A=new THREE.Color('#a80f22'),B=new THREE.Color('#e8591f'),C=new THREE.Color('#4a2110');for(let i=0;i<p.count;i++){const y=p.getY(i)/L+.03*Math.sin(Math.atan2(p.getX(i),p.getZ(i))*3);k.lerpColors(A,B,THREE.MathUtils.smoothstep(y,.3,.62)).lerp(C,THREE.MathUtils.smoothstep(y,.62,.86));k.toArray(c,i*3)}lg.setAttribute('color',new THREE.BufferAttribute(c,3));g.add(sh(new THREE.Mesh(lg,M('#fff',.2,{vertexColors:true,clearcoat:.8}))));
+    const d=lathe([[R(.2)+.012,.2],[R(H-.2)+.012,H-.2]],M('#fff',.5,{map:only(),transparent:true}));d.rotation.y=Math.PI;d.castShadow=false;d.renderOrder=4;g.add(d);const rim=sh(new THREE.Mesh(new THREE.TorusGeometry(R(H),.03,14,90),M('#fff',.1,{transparent:true,opacity:.7})));rim.rotation.x=Math.PI/2;rim.position.y=H;g.add(rim)}
+  else{const b=lathe([[R(0),0],[R(H),H]],M('#fff',.55,{map:paper(),clearcoat:.25,clearcoatRoughness:.4}));b.rotation.y=Math.PI;g.add(b,lathe([[R(1.6)-.03,1.6],[R(H)-.03,H]],M('#f7f4ee',.7,{side:2})));const rim=sh(new THREE.Mesh(new THREE.TorusGeometry(R(H),.055,18,96),M('#fff',.4)));rim.rotation.x=Math.PI/2;rim.position.y=H;g.add(rim,lathe([[0,.04],[R(0)-.02,.04]],M('#fff')))}
+  return g}
+const stick=(l,r)=>{const g=new THREE.Group();for(const x of[-r*.62,r*.62]){const m=sh(new THREE.Mesh(new THREE.TorusGeometry(r*.62,r*.36,10,26,5),M('#8a4a20',.8)));const geo=new THREE.CylinderGeometry(r*.66,r*.66,l,24,1,true);const t=sh(new THREE.Mesh(geo,M('#8f4e23',.85,{side:2})));t.position.x=x;m.rotation.x=Math.PI/2;m.position.set(x,l/2,0);g.add(t,m)}return g};
+const cookie=()=>{const g=new THREE.Group(),s=new THREE.Shape(),e=(x,y,r)=>{const q=new THREE.Shape();q.absarc(x,y,r,0,TAU);return q};s.moveTo(-.16,.2);s.bezierCurveTo(-.55,.34,-.62,.02,-.24,-.02);s.bezierCurveTo(-.24,-.3,-.5,-.55,-.3,-.66);s.bezierCurveTo(-.12,-.72,-.06,-.5,0,-.4);s.bezierCurveTo(.06,-.5,.12,-.72,.3,-.66);s.bezierCurveTo(.5,-.55,.24,-.3,.24,-.02);s.bezierCurveTo(.62,.02,.55,.34,.16,.2);const o={depth:.1,bevelEnabled:true,bevelSize:.035,bevelThickness:.035,bevelSegments:4,curveSegments:24},m=M('#a8602a',.8);g.add(sh(new THREE.Mesh(new THREE.ExtrudeGeometry(s,o),m)),sh(new THREE.Mesh(new THREE.ExtrudeGeometry(e(0,.42,.27),o),m)));const ice=M('#fff',.5),dot=(x,y,r)=>{const d=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),ice);d.position.set(x,y,.14);d.scale.z=.5;g.add(d)};dot(-.1,.48,.035);dot(.1,.48,.035);dot(0,.08,.045);dot(0,-.1,.045);const line=(...p)=>g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p.map(q=>new THREE.Vector3(q[0],q[1],.145))),24,.018,8),ice));line([-.12,.36],[0,.3],[.12,.36]);line([-.46,.22],[-.42,.13],[-.46,.05]);line([.46,.22],[.42,.13],[.46,.05]);line([-.38,-.5],[-.28,-.48],[-.18,-.54]);line([.38,-.5],[.28,-.48],[.18,-.54]);return g};
+const orange=()=>{const t=tex(512,512,(x,w)=>{x.fillStyle='#ef7d12';x.fillRect(0,0,w,w);x.fillStyle='#ffe7bd';x.beginPath();x.arc(w/2,w/2,w*.445,0,TAU);x.fill();for(let i=0;i<10;i++){x.save();x.translate(w/2,w/2);x.rotate(i*TAU/10);x.fillStyle=i%2?'#f98e1d':'#f5820f';x.beginPath();x.moveTo(0,-14);x.lineTo(54,-w*.36);x.quadraticCurveTo(0,-w*.45,-54,-w*.36);x.closePath();x.fill();x.restore()}});const m=sh(new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.09,64),[M('#ef7d12',.5),M('#fff',.3,{map:t,clearcoat:.7}),M('#fff',.3,{map:t,clearcoat:.7})]));return m};
+const berry=s=>{const g=new THREE.Group(),n=44,m=new THREE.InstancedMesh(new THREE.SphereGeometry(.068,14,10),M('#c8193f',.28,{clearcoat:.5}),n),o=new THREE.Object3D();for(let i=0;i<n;i++){const y=1-i/(n-1)*1.75,r=Math.sqrt(Math.max(0,1-y*y)),a=i*2.4;o.position.set(Math.cos(a)*r*.2,y*.23,Math.sin(a)*r*.2);o.updateMatrix();m.setMatrixAt(i,o.matrix)}g.add(sh(m));g.scale.setScalar(s);return g};
+const make=[()=>{const g=cup();g.add(top('#a9672f',(x,w)=>{const q=x.createRadialGradient(w/2,w/2,w*.1,w/2,w/2,w*.5);q.addColorStop(.6,'#f8ead2');q.addColorStop(.86,'#dca569');q.addColorStop(1,'#8a4a1c');x.fillStyle=q;x.fillRect(0,0,w,w);dust(x,w,'#8a4a1c99',420)}));g.add(put(cookie(),.3,L+.42,-.42,-.32,-.12,-.24),put(stick(1.5,.1),-.55,L+.38,-.3,-.25,0,.36));return g},
+()=>{const g=cup();g.add(top('#5a0c18',(x,w)=>{const q=x.createRadialGradient(w/2,w/2,0,w/2,w/2,w*.5);q.addColorStop(0,'#7c1322');q.addColorStop(1,'#3d0710');x.fillStyle=q;x.fillRect(0,0,w,w)},{roughness:.06,clearcoat:1}));g.add(put(orange(),.3,L+.07,.22,.1,.4,-.06),put(orange(),.62,L+.5,-.42,1.15,.2,-.5),put(stick(1.7,.1),-.5,L+.35,-.3,-.2,0,.38));const st=new THREE.Group();for(let i=0;i<8;i++){const p=sh(new THREE.Mesh(new THREE.SphereGeometry(.1,14,10),M('#5b2c14',.7)));p.scale.set(1.5,.45,.55);p.position.set(Math.cos(i*TAU/8)*.14,0,Math.sin(i*TAU/8)*.14);p.rotation.y=-i*TAU/8;st.add(p)}g.add(put(st,-.36,L+.05,.48));return g},
+()=>{const g=cup(true);g.add(top('#4a2110',(x,w)=>{dust(x,w,'#c98a5288',260)},{roughness:.12,clearcoat:1}));const ice=M('#fff',.08,{transparent:true,opacity:.5,clearcoat:1});[[.3,.1,.3],[-.35,.06,.2],[0,.12,-.42]].forEach(([x,y,z])=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.46,.46,.46,1,1,1),ice);g.add(put(m,x,L+y,z,rr(-.4,.4),rr(0,3),rr(-.4,.4)))});const n=46,m=new THREE.InstancedMesh(new THREE.SphereGeometry(.075,16,12),M('#b30d22',.12,{clearcoat:1}),n),o=new THREE.Object3D();for(let i=0;i<n;i++){const a=rr(0,TAU),r=.82*Math.sqrt(rnd());o.position.set(Math.cos(a)*r,L+rr(.03,.3)*(1-r*.7),Math.sin(a)*r);o.scale.set(.85,1.25,.85);o.rotation.set(rr(0,3),rr(0,3),0);o.updateMatrix();m.setMatrixAt(i,o.matrix)}g.add(sh(m));g.userData.cold=1;return g},
+()=>{const g=cup();g.add(top('#f6bccb',(x,w)=>{swirl(x,w,'#fff',3);dust(x,w,'#b3123aaa',200)}));g.add(put(berry(1.15),.05,L+.2,.1,.3,0,.4),put(berry(1),.42,L+.16,.16,1,1,0),put(berry(1.05),.2,L+.17,-.3,.4,2,1));return g},
+()=>{const g=cup();g.add(top('#bb9fe6',(x,w)=>{swirl(x,w,'#efe6ff',4);dust(x,w,'#6b3fb088',160)}));return g}];
+const mist=tex(128,128,(x)=>{const q=x.createRadialGradient(64,64,2,64,64,62);q.addColorStop(0,'rgba(255,255,255,.75)');q.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=q;x.fillRect(0,0,128,128)});
+
+function scene3(cv,{dist,high,look,fov=28}){
+  const ren=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.15;
+  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(fov,1,.1,60);sc.environment=new THREE.PMREMGenerator(ren).fromScene(new RoomEnvironment(),.04).texture;sc.environmentIntensity=.75;
+  const key=new THREE.DirectionalLight('#fff3df',2.6);key.position.set(-3.5,7,5);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.radius=6;key.shadow.normalBias=.03;Object.assign(key.shadow.camera,{left:-4,right:4,top:4,bottom:-4});sc.add(key);
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(14,14),new THREE.ShadowMaterial({opacity:.2}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;sc.add(floor);
+  const hold=new THREE.Group();sc.add(hold);const made=[],get=i=>{if(!made[i]){seed=31+i*7;made[i]=make[i]()}return made[i]};let on=get(0),off=null,t0=-1e5,dir=1,rot=-.25,vel=0,drag=null,seen=false,run=false,last=0;hold.add(on);
+  const fog=Array.from({length:still?0:9},(_,i)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:mist,transparent:true,depthWrite:false}));s.userData={p:i/9,x:rr(-.35,.35)};sc.add(s);return s});
+  const size=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;ren.setSize(w,h,false);cam.aspect=w/h;const d=dist*Math.max(1,.82/cam.aspect);cam.position.set(0,high*d/dist,d);cam.lookAt(0,look,0);cam.updateProjectionMatrix();ren.render(sc,cam)};
+  cv.addEventListener('pointerdown',e=>{drag=e.clientX;cv.setPointerCapture(e.pointerId)});cv.addEventListener('pointermove',e=>{if(drag===null)return;vel=(e.clientX-drag)*.01;rot+=vel;drag=e.clientX});for(const n of['pointerup','pointercancel'])cv.addEventListener(n,()=>drag=null);
+  cv.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){vel=d*.07;e.preventDefault()}});
+  const tick=now=>{if(!seen||document.hidden){run=false;return}const dt=Math.min(.05,(now-last)/1000);last=now;if(drag===null){vel*=.94;rot+=vel;if(!still)rot+=(Math.round(rot/TAU)*TAU-.2+Math.sin(now*.0006)*.4-rot)*dt*.8}
+    const k=1-Math.pow(2,-10*Math.min(1,(now-t0)/800));on.position.x=(1-k)*6*dir;on.rotation.set(0,rot,-(1-k)*.35*dir);if(off){off.position.x=-k*6*dir;off.rotation.set(0,rot,k*.35*dir);if(k>.99){hold.remove(off);off=null}}
+    fog.forEach(s=>{const p=(s.userData.p+now*.00016)%1;s.position.set(s.userData.x+Math.sin(p*5+s.userData.x*8)*.2,H+p*1.9,0);s.scale.setScalar(.5+p*1.1);s.material.opacity=on.userData.cold?0:Math.sin(p*Math.PI)*.3});ren.render(sc,cam);requestAnimationFrame(tick)};
+  const wake=()=>{if(!run&&seen){run=true;last=performance.now();requestAnimationFrame(tick)}};new ResizeObserver(size).observe(cv);new IntersectionObserver(([e])=>{seen=e.isIntersecting;wake()}).observe(cv);document.addEventListener('visibilitychange',wake);size();
+  let cur=0;return i=>{if(i===cur)return;dir=i>cur?1:-1;if(off)hold.remove(off);off=on;cur=i;on=get(i);hold.add(on);t0=still?-1e5:performance.now();if(still){hold.remove(off);off=null}wake()}}
+try{scene3($('#nose'),{dist:8.6,high:4.6,look:1.55});const set=scene3($('#big'),{dist:7.7,high:4.7,look:1.78});addEventListener('cup',e=>set(e.detail));window.__ready=true}catch(err){console.error(err);$('#nose').remove();$('#big').remove();$('.bar').style.gridTemplateColumns='1fr'}
+</script>
+</body>
+</html>

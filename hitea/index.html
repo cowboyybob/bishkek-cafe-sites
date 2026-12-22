@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>H!TEA: бабл-ти в Бишкеке и Оше</title>
+<meta name="description" content="Концепт сайта H!TEA: подбор напитка, меню, адреса с кнопками 2ГИС и заказ бабл-ти в WhatsApp.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23ef9444'/%3E%3Cpath d='M8 9h16l-2 19H10z' fill='%23fff8f1'/%3E%3Cpath d='M17 9l3-8' stroke='%23a80f14' stroke-width='3'/%3E%3Cg fill='%232b0f0a'%3E%3Ccircle cx='13' cy='24' r='2'/%3E%3Ccircle cx='18' cy='25' r='2'/%3E%3Ccircle cx='16' cy='20' r='2'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Golos+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ef9444; --ink:#2b0f0a; --paper:#fff8f1; --red:#a80f14; --gis:#137a1a;
+  --display:"Dela Gothic One","Arial Black",sans-serif;
+  --body:"Golos Text",system-ui,sans-serif;
+  --pad:clamp(1.1rem,4vw,3.5rem);
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:400 1.0625rem/1.5 var(--body);overflow-x:clip}
+a{color:inherit}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+/* Шапка */
+.top{position:fixed;inset:0 0 auto;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:1rem var(--pad);pointer-events:none}
+.top>*{pointer-events:auto}
+.brand{font:400 1.5rem/1 var(--display);text-decoration:none}
+.top nav{display:flex;gap:.5rem}
+.pill{display:inline-flex;align-items:center;min-height:44px;padding:.4rem 1.15rem;border:0;border-radius:99px;background:var(--ink);color:var(--paper);text-decoration:none;font-weight:500;cursor:pointer}
+.pill.soft{background:color-mix(in srgb,var(--paper) 55%,transparent);color:var(--ink)}
+
+.brand,.top .pill{transition:background-color .2s,color .2s}
+.top.dark .brand{color:var(--paper)}
+.top.dark .pill{background:var(--paper);color:var(--ink)}
+.top.dark :focus-visible{outline-color:var(--paper)}
+
+/* 3D-сцена */
+.stage{position:relative}
+.view{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.view canvas:active{cursor:grabbing}
+.word{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);line-height:1;white-space:nowrap;color:var(--paper);user-select:none;align-items:start;padding-top:max(5.6rem,11vh)}
+.hanzi{position:absolute;right:var(--pad);top:50%;translate:0 -50%;writing-mode:vertical-rl;font:700 clamp(1.1rem,2.2vw,1.9rem)/1.2 "Noto Sans SC","Microsoft YaHei",var(--body);letter-spacing:.18em;pointer-events:none}
+.info{position:absolute;left:var(--pad);bottom:clamp(6.2rem,14vh,8rem);max-width:19rem;pointer-events:none}
+.info h1,.info h2{font:400 clamp(1.45rem,2.4vw,2.1rem)/1.15 var(--display);text-wrap:balance}
+.info p{margin-top:.6rem}
+.price{position:absolute;right:var(--pad);bottom:clamp(6.2rem,14vh,8rem);text-align:right;pointer-events:none}
+.price b{display:block;font:400 clamp(2rem,4.6vw,4rem)/1 var(--display)}
+.dots{position:absolute;inset:auto 0 1.4rem;display:flex;justify-content:center;gap:.35rem}
+.dots button{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;cursor:pointer}
+.dots i{width:22px;height:22px;border-radius:50%;background:var(--c);border:2px solid var(--ink);transition:scale .25s}
+.dots [aria-current=true] i{scale:1.5}
+.nogl{display:none;position:absolute;inset:auto var(--pad) 45%;text-align:center}
+
+/* Заказ */
+.order{background:var(--paper);border-radius:2.5rem 2.5rem 0 0;padding:clamp(3rem,8vw,7rem) var(--pad);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(2rem,6vw,6rem);align-items:start;position:relative;z-index:2}
+h2.big{font:400 clamp(2.2rem,5.6vw,5rem)/1.02 var(--display);text-wrap:balance}
+.order .lead{margin-top:1.2rem;max-width:32ch;font-size:1.15rem}
+form{display:grid;gap:1.6rem}
+fieldset{border:0;padding:0;min-width:0}
+legend,.lab{font-weight:700;margin-bottom:.55rem;display:block;padding:0}
+.opts{display:flex;flex-wrap:wrap;gap:.45rem}
+.opts label{position:relative;cursor:pointer}
+.opts input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.opts span{display:block;padding:.62rem 1.05rem;border-radius:99px;background:#f1e3d7}
+.opts input:checked+span{background:var(--ink);color:var(--paper)}
+.opts input:focus-visible+span{outline:3px solid var(--red);outline-offset:2px}
+select{width:100%;min-height:52px;padding:.6rem 1rem;border-radius:1rem;border:2px solid var(--ink);background:transparent}
+.sum{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding-top:1.4rem;border-top:2px solid var(--ink)}
+.sum output{font:400 2.2rem/1 var(--display)}
+.send{background:var(--red);min-height:56px;padding-inline:1.7rem;font-weight:700}
+
+/* Подбор напитка */
+.quiz{background:#f7c132;padding:clamp(4rem,10vw,9rem) var(--pad);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(2rem,6vw,6rem);align-items:end}
+.quiz .ask{display:grid;gap:1.5rem;margin-top:2.2rem} .quiz .opts span{background:var(--paper)} .quiz .opts input:checked+span{background:var(--ink)}
+.res{align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end;gap:.8rem;border-radius:2.5rem;background:var(--rc,#d9691c);color:var(--ink);padding:clamp(1.5rem,3vw,2.6rem);min-height:22rem;transition:background-color .35s;position:relative;overflow:hidden}
+.res b{font:400 clamp(1.9rem,3.7vw,3.5rem)/1.04 var(--display);text-wrap:balance} .res .pill{align-self:flex-start;margin-top:.6rem} .res>*{position:relative}
+/* Стакан в разрезе: каждый слой это полоса во всю ширину */
+.cut{background:var(--paper)} .cut>header{padding:clamp(4rem,10vw,9rem) var(--pad) clamp(2rem,5vw,4rem)}
+.layer{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:.8rem clamp(2rem,6vw,6rem);align-items:center;padding:clamp(3.4rem,6.5vw,6.5rem) var(--pad);background:var(--l);color:var(--t,var(--ink))}
+.layer h3{font:400 clamp(1.9rem,4.4vw,4.3rem)/1.02 var(--display)} .layer p{max-width:46ch;font-size:1.15rem}
+.wave{position:absolute;left:0;bottom:calc(100% - 1px);width:100%;height:clamp(22px,4vw,58px);display:block;fill:var(--l)}
+.pearls{display:block;width:100%;height:clamp(110px,15vw,220px);background:var(--ink)}
+/* К чаю */
+.more{background:#a5c06a;padding:clamp(4rem,10vw,9rem) var(--pad)} .more dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(2rem,4vw,3.6rem) clamp(2rem,6vw,6rem);margin-top:clamp(2rem,5vw,4rem)}
+.more dt{font:400 clamp(1.4rem,2.5vw,2.3rem)/1.12 var(--display)} .more dd{margin:.6rem 0 0;max-width:44ch}
+/* Вопросы */
+.faq{background:var(--paper);padding:clamp(4rem,10vw,9rem) var(--pad)} .faq div{margin-top:clamp(1.5rem,4vw,3rem)}
+.faq details{border-top:2px solid var(--ink)} .faq details:last-child{border-bottom:2px solid var(--ink)} .faq summary{cursor:pointer;padding:1.3rem 0;font:400 clamp(1.15rem,2vw,1.75rem)/1.25 var(--display);list-style:none;display:flex;justify-content:space-between;gap:1rem} .faq summary::-webkit-details-marker{display:none}
+::selection{background:var(--red);color:var(--paper)}
+.faq summary svg{flex:none;width:1.2em;height:1.2em;transition:rotate .2s} .faq [open] summary svg{rotate:45deg} .faq p{padding:0 0 1.6rem;max-width:62ch;font-size:1.12rem}
+
+/* Меню */
+.menu{background:var(--ink);color:var(--paper);padding:clamp(3rem,8vw,7rem) var(--pad)}
+.menu :focus-visible{outline-color:var(--paper)}
+.cols{columns:3 19rem;column-gap:clamp(2rem,5vw,4.5rem);margin-top:clamp(2rem,5vw,4rem)}
+.group{break-inside:avoid;margin-bottom:2.6rem}
+.group h3{font:400 1.35rem/1.2 var(--display);margin-bottom:.7rem;color:var(--h)}
+.group li{display:flex;justify-content:space-between;gap:1rem;padding:.36rem 0}
+.group ul,.places{list-style:none;padding:0}
+.group li span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* Адреса */
+.where{background:var(--red);color:var(--paper);padding:clamp(3rem,8vw,7rem) var(--pad)}
+.where :focus-visible{outline-color:var(--paper)}
+.places{margin-top:clamp(2rem,5vw,3.5rem)}
+.places li{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) auto;gap:.5rem 1.5rem;align-items:center;padding:1.25rem 0;border-bottom:1px solid rgb(255 255 255/.3)}
+.places strong{display:block;font:400 clamp(1.15rem,2.3vw,1.9rem)/1.2 var(--display)}
+.go{display:flex;flex-wrap:wrap;gap:.5rem} .pill.g{background:var(--gis);color:#fff;gap:.4rem;font-weight:700} .pill.w{background:var(--paper);color:var(--ink)} .pill:hover{filter:brightness(1.12)} .pin{width:1.15em;height:1.15em;flex:none}
+.where>header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:1.5rem}
+.open{font-weight:700}
+footer{background:var(--ink);color:var(--paper);padding:3rem var(--pad);font-size:.95rem}
+footer p{max-width:68ch}
+
+@media(max-width:760px){
+  .hanzi{top:42%}
+  .info{max-width:52vw}
+  .info h1,.info h2{font-size:1.2rem}
+  .price b{font-size:1.4rem;margin-bottom:.3rem}
+  .order,.quiz,.menu,.more,.where,.faq,.cut>header{padding-top:6rem}
+  .info p{font-size:.97rem}
+  .order{grid-template-columns:1fr;border-radius:1.75rem 1.75rem 0 0}
+  .places li,.quiz,.layer,.more dl{grid-template-columns:1fr} .quiz{align-items:start} .res{min-height:17rem;border-radius:1.75rem}
+  .top .pill.soft{display:none}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.dots i{transition:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="pin" viewBox="0 0 24 24"><path d="M12 2a8 8 0 0 0-8 8c0 5.400 6.200 8.300 7.300 12h1.400C13.800 18.300 20 15.400 20 10a8 8 0 0 0-8-8zm0 5a3 3 0 1 1 0 6 3 3 0 0 1 0-6z" fill="currentColor" fill-rule="evenodd"/></symbol><symbol id="plus" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol></svg>
+<header class="top">
+  <a class="brand" href="#top">H!TEA</a>
+  <nav><a class="pill soft" href="#menu">Меню</a><a class="pill soft" href="#where">Адреса</a><a class="pill g" href="https://2gis.kg/bishkek/search/H!%20tea" target="_blank" rel="noopener"><svg class="pin" aria-hidden="true"><use href="#pin"/></svg>2ГИС</a><a class="pill" href="#order">Заказать</a></nav>
+</header>
+
+<main id="top">
+  <section class="stage" id="stage" aria-label="Напитки">
+    <div class="view">
+      <div class="word" id="word" aria-hidden="true"></div>
+      <canvas id="cup" aria-label="Стакан бабл-ти. Потяните, чтобы повернуть, нажмите, чтобы взболтать."></canvas>
+      <p class="nogl" id="nogl">Браузер не показывает 3D, но меню и заказ ниже работают.</p>
+      <div class="hanzi" id="hanzi" lang="zh" aria-hidden="true"></div>
+      <div class="info"><h1 id="name"></h1><p id="desc"></p></div>
+      <div class="price"><b id="price"></b><span>сом, M и L</span></div>
+      <div class="dots" id="dots"></div>
+    </div>
+  </section>
+
+  <section class="order" id="order">
+    <div>
+      <h2 class="big">Закажи заранее, забери без очереди</h2>
+      <p class="lead">Собери напиток. Готовый заказ откроется в WhatsApp выбранной точки, останется нажать «Отправить».</p>
+    </div>
+    <form id="form">
+      <div><label class="lab" for="drink">Напиток</label><select id="drink"></select></div>
+      <fieldset><legend>Размер</legend><div class="opts" data-name="size"></div></fieldset>
+      <fieldset><legend>Сахар</legend><div class="opts" data-name="sugar"></div></fieldset>
+      <fieldset><legend>Лёд</legend><div class="opts" data-name="ice"></div></fieldset>
+      <div><label class="lab" for="place">Где заберёшь</label><select id="place"></select></div>
+      <div class="sum"><output id="total"></output><button class="pill send">Открыть заказ в WhatsApp</button></div>
+    </form>
+  </section>
+
+  <section class="quiz" id="quiz"><div><h2 class="big">Не знаешь, что взять?</h2>
+    <form class="ask" id="ask"><fieldset><legend>Какой вкус</legend><div class="opts"><label><input type="radio" name="t" value="0" checked><span>Молочный</span></label><label><input type="radio" name="t" value="1"><span>Фруктовый</span></label><label><input type="radio" name="t" value="2"><span>Матча</span></label></div></fieldset>
+    <fieldset><legend>Настроение</legend><div class="opts"><label><input type="radio" name="m" value="0" checked><span>Проверенная классика</span></label><label><input type="radio" name="m" value="1"><span>Удиви меня</span></label><label><input type="radio" name="m" value="2"><span>Хочу десерт</span></label></div></fieldset></form></div>
+    <div class="res" id="res" role="status"><b id="rn"></b><span id="rd"></span><a class="pill" href="#order" id="rb">Добавить в заказ</a></div></section>
+
+  <section class="cut" id="inside"><header><h2 class="big">Стакан в разрезе</h2></header>
+    <div class="layer" style="--l:#ffe9c2"><svg class="wave" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60V34C160 4 300 2 460 26S760 62 920 34 1120 8 1200 22V60z"/></svg><h3>Сливочная шапка</h3><p>Густая и нежная. Есть у матча-латте, молочного манго, матчи, роял классик и роял тай. Попробуй сначала глоток через неё, потом размешай.</p></div>
+    <div class="layer" style="--l:#eebb86"><svg class="wave" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60V20C140 44 270 52 430 28S700 2 860 22s230 34 340 12V60z"/></svg><h3>Молоко</h3><p>Смягчает крепкий чай. С молоком делают классический, тайский, таро, жасминовый и персиковый улун.</p></div>
+    <div class="layer" style="--l:#a5440f;--t:#fff8f1"><svg class="wave" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60V34C160 4 300 2 460 26S760 62 920 34 1120 8 1200 22V60z"/></svg><h3>Чай</h3><p>Чёрный, красный тайский, улун, жасмин или матча. Во фруктовых напитках вместо молока лимон, киви, ананас или маракуйя.</p></div>
+    <div class="layer" style="--l:#2b0f0a;--t:#fff8f1"><svg class="wave" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60V20C140 44 270 52 430 28S700 2 860 22s230 34 340 12V60z"/></svg><h3>Тапиока</h3><p>Тёмные шарики из крахмала маниоки. Сами почти без вкуса, зато их приятно жевать. Для них и нужна широкая трубочка.</p></div>
+    <canvas class="pearls" id="pearls" aria-hidden="true"></canvas></section>
+
+  <section class="menu" id="menu"><h2 class="big">Всё меню</h2><div class="cols" id="cols"></div></section>
+  <section class="more" id="more"><h2 class="big">Не чаем единым</h2><dl>
+    <div><dt>Стакан, который можно съесть</dt><dd>H!TEA наливает напитки и в съедобные стаканчики, и в стаканчики из печенья. Спроси на точке, есть ли они сегодня.</dd></div>
+    <div><dt>Десерты TART</dt><dd>Сладкое к чаю на витрине. Что осталось к вечеру, подскажут в WhatsApp.</dd></div>
+    <div><dt>Бонусы в приложении</dt><dd>У сети есть своё приложение лояльности. Ссылка лежит в профиле Instagram.</dd></div>
+    <div><dt>Новинки</dt><dd>Новые вкусы первыми появляются в Instagram. <a href="https://www.instagram.com/hi_tea.kg/" target="_blank" rel="noopener">Открыть @hi_tea.kg</a></dd></div></dl></section>
+  <section class="where" id="where"><header><h2 class="big">Девять точек в Бишкеке и Оше</h2><a class="pill g" href="https://2gis.kg/bishkek/search/H!%20tea" target="_blank" rel="noopener"><svg class="pin" aria-hidden="true"><use href="#pin"/></svg>Все на карте 2ГИС</a></header><ul class="places" id="places"></ul></section>
+  <section class="faq" id="faq"><h2 class="big">Коротко о важном</h2><div><details><summary>Чем M отличается от L?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>Объёмом и ценой: L дороже на 20–30 сом. Лимонады в банке, манго-саго и горячий шоколад идут в одном размере.</p></details><details><summary>Можно меньше сахара или без льда?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>Да, отметь это в форме заказа. Пожелание попадёт в сообщение, и бариста его увидит.</p></details><details><summary>Что взять, если холодно?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>Горячий шоколад за 260 сом. Про горячую версию чая спроси на своей точке.</p></details><details><summary>Где открыто дольше всего?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>В Оше, на Алымбек Датка, 188: до полуночи. Остальные точки работают до 23:00.</p></details><details><summary>Заказ уже оплачен?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>Нет. Сайт только собирает сообщение для WhatsApp. Время и оплату подтвердит точка.</p></details></div></section>
+</main>
+<footer><p>Это дизайн-концепт, а не официальный сайт H!TEA. Цены взяты с фото меню в 2ГИС, адреса и часы со страницы бренда в декабре 2026 года. Перед запуском их нужно сверить.</p></footer>
+
+<script type="module">
+/* ---------- Данные ---------- */
+const HERO = [
+  {id:'thai',  word:'Тайский', name:'Тайский чай с тапиокой', zh:'泰式珍珠红奶茶', desc:'Крепкий красный чай, молоко и шарики тапиоки.', p:[240,270], bg:'#ee8f3c', c:['#8a3410','#d9691c','#f6b878'], cap:0},
+  {id:'taro',  word:'Таро',    name:'Таро с тапиокой',        zh:'芋头珍珠奶茶',   desc:'Сиреневый корень таро с молочным чаем.',        p:[240,270], bg:'#b79ce0', c:['#7b58b3','#a585d6','#e2d3f7'], cap:0},
+  {id:'matcha',word:'Матча',   name:'Матча с тапиокой',       zh:'抹茶珍珠奶茶',   desc:'Зелёная матча слоями расходится в молоке.',     p:[240,270], bg:'#a5c06a', c:['#f3efd9','#a9c46c','#56802a'], cap:0},
+  {id:'dragon',word:'Дракон',  name:'Красный дракон',         zh:'草莓百香果绿茶', desc:'Клубника, маракуйя и зелёный чай.',             p:[270,290], bg:'#f0604f', c:['#7c0a1f','#e0203c','#ffb13b'], cap:0},
+  {id:'mango', word:'Манго',   name:'Молочный манго',         zh:'奶盖牛乳芒芒',   desc:'Манго и молоко под сливочной шапкой.',          p:[270,290], bg:'#f7c132', c:['#f29a12','#ffbf2b','#ffe08a'], cap:1},
+  {id:'classic',word:'Классика',name:'Классический молочный', zh:'原味珍珠奶茶',   desc:'Чёрный чай, молоко, тапиока. С него начинают.', p:[240,270], bg:'#cf9c6c', c:['#6b3517','#a8683a','#e6c39c'], cap:0},
+];
+const MENU = [
+  ['С тапиокой','#f6b878',[['Классический молочный',240,270],['Тайский чай',240,270],['Тайский чай с бататом',240,270],['Персиковый улун',240,270],['Жасминовый молочный',240,270],['Орео',250,280],['Матча',240,270],['Орео-матча',270,290],['Таро',240,270],['Горячий шоколад',260]]],
+  ['Со сливочной шапкой','#ffe08a',[['Матча латте',250,280],['Молочный манго',270,290],['Матча',260,280],['Роял классик',260,280],['Роял тай',260,280]]],
+  ['Фирменные','#cfe39a',[['Манго-матча',270,290],['Клубника-матча',270,290],['Манго-саго',290],['Ананас-апельсин',250,280],['Ананас-клубника',250,280],['Ананас-малина',250,280]]],
+  ['Лимонады','#ff9d8f',[['Красный дракон',270,290],['Зелёный дракон',270,290],['Чинг Лунг',270,290],['Киви-лимонад',240,270],['Ананасовый чай',250,280]]],
+  ['Лимонады в банке','#ffc77a',[['4 сезона с апельсином',280],['Лимонный чай',280],['Лаймовый чай',280],['Ананасовый чай',280],['Ананас-клубника',280],['Киви-лимонад',280]]],
+];
+const PLACES = [
+  ['Токомбаева 21/4','Бишкек',11,23,'996507107999','70000001102751166'],['Масалиева 28/6, Южные ворота','Бишкек',11,23,'996504255505',''],
+  ['ТЦ ГУМ «Чынар»','Бишкек',10,23,'996501398517','70000001113183367'],['Айтматова 49, Политех','Бишкек',11,23,'996507707730',''],
+  ['Чуй 471 / Исанова','Бишкек',11,23,'996505457595','70000001063415034'],['7 мкр, Испанский дом 52/4','Бишкек',11,23,'996557179999','70000001081906699'],
+  ['Эркиндик 3','Бишкек',11,23,'996502551755','70000001089463616'],['Курманжан Датка 244','Ош',10,23,'996555755235','70000001104617807'],
+  ['Алымбек Датка 188','Ош',11,24,'996555755235','70000001117476621'],
+];
+const $ = s => document.querySelector(s);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Напиток, который встречает гостя ---------- */
+// TODO(human): реши, какой напиток показывать первым.
+// Верни id из HERO: thai, taro, matcha, dragon, mango или classic.
+function firstDrink(hour, month){
+  return 'thai';
+}
+{
+  const now = new Date(), i = HERO.findIndex(d => d.id === firstDrink(now.getHours(), now.getMonth()+1));
+  if (i > 0) HERO.unshift(...HERO.splice(i,1));
+}
+
+/* ---------- Меню, адреса, заказ ---------- */
+const bishkekHour = () => { const [h,m] = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bishkek',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()).split(':'); return +h + m/60; };
+const hh = h => String(h%24).padStart(2,'0')+':00';
+$('#cols').innerHTML = MENU.map(([t,h,items]) => `<div class="group" style="--h:${h}"><h3>${t}</h3><ul>${items.map(([n,...p]) => `<li><span>${n}</span><span>${p.join(' / ')}</span></li>`).join('')}</ul></div>`).join('');
+const gis = p => { const city = p[1]==='Ош' ? 'osh' : 'bishkek'; return p[5] ? `https://2gis.kg/${city}/firm/${p[5]}` : `https://2gis.kg/${city}/search/${encodeURIComponent('H! tea')}`; };
+$('#places').innerHTML = PLACES.map(p => { const [n,c,a,b,tel]=p, h=bishkekHour(), on=h>=a&&h<b; return `<li><div><strong>${n}</strong>${c}</div><div><span class="open">${on?'Открыто':'Закрыто'}</span><br>${hh(a)}–${hh(b)}</div><div class="go"><a class="pill g" href="${gis(p)}" target="_blank" rel="noopener" aria-label="${n} в 2ГИС"><svg class="pin" aria-hidden="true"><use href="#pin"/></svg>2ГИС</a><a class="pill w" href="https://wa.me/${tel}" target="_blank" rel="noopener" aria-label="Написать в WhatsApp: ${n}">WhatsApp</a></div></li>`; }).join('');
+$('#drink').innerHTML = MENU.map(([t,,items],g) => `<optgroup label="${t}">${items.map(([n],i) => `<option value="${g}.${i}">${n}</option>`).join('')}</optgroup>`).join('');
+$('#place').innerHTML = PLACES.map(([n,c],i) => `<option value="${i}">${c}, ${n}</option>`).join('');
+const opts = {size:['M','L'], sugar:['Обычный','Меньше','Больше'], ice:['Обычный','Меньше','Без льда']};
+document.querySelectorAll('.opts[data-name]').forEach(el => { const n = el.dataset.name; el.innerHTML = opts[n].map((o,i) => `<label><input type="radio" name="${n}" value="${o}" ${i?'':'checked'}><span>${o}</span></label>`).join(''); });
+const form = $('#form');
+function current(){ const [g,i] = $('#drink').value.split('.').map(Number); const [n,...p] = MENU[g][2][i]; const single = p.length < 2; const f = new FormData(form); return {n, cat:MENU[g][0], single, size:f.get('size'), sugar:f.get('sugar'), ice:f.get('ice'), sum: single ? p[0] : p[f.get('size')==='L'?1:0]}; }
+function refresh(){ const o = current(); form.querySelectorAll('[name=size]').forEach(r => r.disabled = o.single); form.querySelector('[data-name=size]').style.opacity = o.single ? .4 : 1; $('#total').textContent = o.sum + ' сом'; }
+form.addEventListener('input', refresh); refresh();
+form.addEventListener('submit', e => { e.preventDefault(); const o = current(), pl = PLACES[+$('#place').value]; const t = `Здравствуйте! Хочу заказать: ${o.n} (${o.cat.toLowerCase()})${o.single?'':', '+o.size}. Сахар: ${o.sugar.toLowerCase()}, лёд: ${o.ice.toLowerCase()}. Заберу: ${pl[0]}.`; open(`https://wa.me/${pl[4]}?text=${encodeURIComponent(t)}`,'_blank','noopener'); });
+
+/* ---------- Подбор: [группа, номер в MENU, фон, пояснение] по вкусу и настроению ---------- */
+const PICK = [
+  [[0,0,'#e0ad7a','Чёрный чай, молоко и тапиока. С него начинают.'],[0,2,'#ef9444','Тайский чай с бататом. Необычно и сытно.'],[0,5,'#d9c9bd','С печеньем орео, почти как десерт.']],
+  [[3,4,'#f5b83d','Ананасовый чай, свежий и простой.'],[3,0,'#f58273','Клубника, маракуйя и зелёный чай.'],[2,2,'#ffd05c','Манго-саго едят и пьют одновременно.']],
+  [[0,6,'#bcd488','Матча, молоко и тапиока.'],[2,1,'#f2a7a7','Клубника с матчей: сладко и чуть терпко.'],[1,0,'#cfe39a','Матча-латте под сливочной шапкой.']],
+];
+const ask = $('#ask'); let chosen;
+function advise(){ const f = new FormData(ask), [g,i,c,d] = chosen = PICK[f.get('t')][f.get('m')], [n,...p] = MENU[g][2][i]; $('#rn').textContent = n; $('#rd').textContent = `${d} ${p.join(' / ')} сом.`; $('#res').style.setProperty('--rc', c); }
+ask.addEventListener('input', advise); advise();
+$('#rb').addEventListener('click', () => { $('#drink').value = chosen[0]+'.'+chosen[1]; refresh(); });
+
+/* ---------- Шарики тапиоки под разрезом стакана ---------- */
+function pearlsDraw(){ const c = $('#pearls'), w = c.clientWidth, h = c.clientHeight, k = Math.min(devicePixelRatio,2), x = c.getContext('2d'); c.width = w*k; c.height = h*k; x.scale(k,k); const r = Math.max(16, h*.13); let s = 9; const rnd = () => (s = s*16807%2147483647)/2147483647;
+  for (let row=0; row*r*1.72 < h+r; row++) for (let i=-1; i*r*2 < w+r*2; i++) { const px = i*r*2+(row%2)*r+(rnd()-.5)*r*.3, py = h-r*.7-row*r*1.72+(rnd()-.5)*r*.3; if (py < r*1.1+rnd()*r*1.5) continue; const g = x.createRadialGradient(px-r*.35,py-r*.4,r*.05,px,py,r); g.addColorStop(0,'#b9714c'); g.addColorStop(.25,'#6b2d1a'); g.addColorStop(1,'#1a0704'); x.fillStyle = g; x.beginPath(); x.arc(px,py,r*.96,0,7); x.fill(); } }
+new ResizeObserver(pearlsDraw).observe($('#pearls'));
+
+/* ---------- Смена напитка по прокрутке ---------- */
+const stage = $('#stage'); stage.style.height = HERO.length*85+100+'vh';
+$('#dots').innerHTML = HERO.map((d,i) => `<button aria-label="${d.name}" data-i="${i}"><i style="--c:${d.bg}"></i></button>`).join('');
+const span = () => stage.offsetHeight - innerHeight;
+$('#dots').addEventListener('click', e => { const b = e.target.closest('button'); if (b) scrollTo({top: stage.offsetTop + span()*(+b.dataset.i/(HERO.length-1)), behavior: reduced?'auto':'smooth'}); });
+let active = -1;
+function show(i){
+  if (i === active) return; active = i; const d = HERO[i];
+  const w = $('#word'); w.textContent = d.word; fit();
+  $('#hanzi').textContent = d.zh; $('#name').textContent = d.name; $('#desc').textContent = d.desc; $('#price').textContent = d.p.join(' / ');
+  document.querySelectorAll('#dots button').forEach((b,k) => b.setAttribute('aria-current', k===i));
+  window.dispatchEvent(new CustomEvent('drink'));
+}
+function fit(){ const w = $('#word'); w.style.fontSize = '100px'; const r = document.createRange(); r.selectNodeContents(w); const room = innerWidth - parseFloat(getComputedStyle(document.querySelector('.top')).paddingLeft)*2; w.style.fontSize = Math.min(room/r.getBoundingClientRect().width*98, innerHeight*.36) + 'px'; }
+addEventListener('resize', fit); document.fonts.ready.then(fit); document.fonts.load('100px "Dela Gothic One"','Таро').then(fit);
+const progress = () => Math.min(1, Math.max(0, (scrollY - stage.offsetTop)/span())) * (HERO.length-1);
+const onScroll = () => { show(Math.round(progress())); $('.top').classList.toggle('dark', ['#menu','#where'].some(s => { const b = $(s).getBoundingClientRect(); return b.top < 45 && b.bottom > 45; }) || (b => b.top < 45 && b.bottom > 45)($('#inside').querySelectorAll('.layer')[3].getBoundingClientRect())); };
+addEventListener('scroll', onScroll, {passive:true}); onScroll();
+document.body.style.setProperty('--bg', HERO[active].bg);
+
+/* ---------- 3D ---------- */
+try {
+  const THREE = await import('three');
+  const {RoomEnvironment} = await import('three/addons/environments/RoomEnvironment.js');
+  const canvas = $('#cup');
+  const renderer = new THREE.WebGLRenderer({canvas, alpha:true, antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, 1, .1, 50);
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture;
+  const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(3,5,6); scene.add(key);
+  const cup = new THREE.Group(); scene.add(cup);
+
+  const Y0=-1.55, Y1=1.45, R = y => .7 + (y-Y0)/(Y1-Y0)*.32;
+  const wall = (off, a, b, n=24) => Array.from({length:n+1}, (_,i) => { const y=a+(b-a)*i/n; return new THREE.Vector2(R(y)+off, y); });
+
+  // Жидкость: задняя стенка непрозрачная, передняя просвечивает снизу, где лежит тапиока
+  const LT = 1.22, u = {a:{value:new THREE.Color()}, b:{value:new THREE.Color()}, c:{value:new THREE.Color()}, cap:{value:0}, t:{value:0}, stir:{value:0}};
+  const liquid = front => new THREE.ShaderMaterial({
+    uniforms:u, transparent:front, depthWrite:!front, side: front?THREE.FrontSide:THREE.BackSide,
+    vertexShader:`varying vec3 p; varying vec3 n; varying vec3 v; void main(){ p=position; vec4 m=modelViewMatrix*vec4(position,1.); n=normalize(normalMatrix*normal); v=normalize(-m.xyz); gl_Position=projectionMatrix*m; }`,
+    fragmentShader:`varying vec3 p; varying vec3 n; varying vec3 v; uniform vec3 a,b,c; uniform float cap,t,stir;
+      void main(){ float y=(p.y-(${Y0.toFixed(2)}))/${(LT-Y0).toFixed(2)}; float g=atan(p.x,p.z);
+        float w=sin(g*3.+t*.5+y*5.)*.055+sin(g*5.-t*.35+y*9.)*.035+sin(g*2.+y*14.+t*1.4)*.09*stir; float s=y+w;
+        vec3 col=mix(a,b,smoothstep(.12,.5,s)); col=mix(col,c,smoothstep(.5,.95,s));
+        col=mix(col,vec3(1.,.95,.86),cap*smoothstep(.78,.81,y+w*.45));
+        float l=${front?'.72+.42*max(dot(n,normalize(vec3(.45,.5,.8))),0.)':'.78'};
+        float rim=${front?'pow(1.-max(dot(n,v),0.),2.5)':'0.'};
+        gl_FragColor=vec4(col*l+rim*.12, ${front?'mix(.5,.97,smoothstep(.12,.44,y))':'1.'});
+        #include <colorspace_fragment>
+      }`});
+  const lg = new THREE.LatheGeometry(wall(-.045,Y0+.05,LT), 72);
+  const back = new THREE.Mesh(lg, liquid(false)), front = new THREE.Mesh(lg, liquid(true)); front.renderOrder = 2;
+  const topMat = new THREE.MeshStandardMaterial({roughness:.35});
+  const top = new THREE.Mesh(new THREE.CircleGeometry(R(LT)-.045,64), topMat); top.rotation.x=-Math.PI/2; top.position.y=LT; top.renderOrder=2;
+  const baseMat = new THREE.MeshBasicMaterial({toneMapped:false}), base = new THREE.Mesh(new THREE.CircleGeometry(R(Y0)-.045,64), baseMat); base.rotation.x=-Math.PI/2; base.position.y=Y0+.05;
+  cup.add(back, front, top, base);
+
+  // Стакан, крышка, трубочка
+  const glass = new THREE.MeshPhysicalMaterial({color:0xffffff, transparent:true, opacity:.11, roughness:.06, clearcoat:1, envMapIntensity:1.6, depthWrite:false, side:THREE.DoubleSide});
+  const shell = new THREE.Mesh(new THREE.LatheGeometry([new THREE.Vector2(0,Y0), ...wall(0,Y0,Y1)],72), glass); shell.renderOrder=4;
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(1.03,56,20,0,Math.PI*2,0,Math.PI/2), glass); dome.scale.y=.6; dome.position.y=Y1+.04; dome.renderOrder=5;
+  const ringMat = new THREE.MeshPhysicalMaterial({color:0xffffff, roughness:.2, transparent:true, opacity:.75});
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.035,.045,14,80), ringMat); ring.rotation.x=Math.PI/2; ring.position.y=Y1+.02; ring.renderOrder=5;
+  const straw = new THREE.Mesh(new THREE.CylinderGeometry(.115,.115,3.1,28,1,true), new THREE.MeshPhysicalMaterial({color:0xa80f14, roughness:.25, clearcoat:.7, side:THREE.DoubleSide})); straw.position.set(.16,1.95,0); straw.rotation.z=-.13;
+  cup.add(shell, dome, ring, straw);
+
+  // Наклейка
+  const lc = document.createElement('canvas'); lc.width=lc.height=512; const lx = lc.getContext('2d');
+  await document.fonts.load('100px "Dela Gothic One"').catch(()=>{});
+  lx.fillStyle='#fff8f1'; lx.beginPath(); lx.arc(256,256,250,0,7); lx.fill(); lx.strokeStyle='#2b0f0a'; lx.lineWidth=12; lx.beginPath(); lx.arc(256,256,226,0,7); lx.stroke();
+  lx.fillStyle='#2b0f0a'; lx.textAlign='center'; lx.textBaseline='middle'; lx.font='104px "Dela Gothic One","Arial Black"'; lx.fillText('H!TEA',256,238);
+  lx.font='700 46px "Microsoft YaHei","Noto Sans SC",sans-serif'; lx.fillText('奶茶店',256,344);
+  const ltex = new THREE.CanvasTexture(lc); ltex.colorSpace=THREE.SRGBColorSpace; ltex.anisotropy=8;
+  const lh=1.05, ly=.12, ang=lh/R(ly);
+  const label = new THREE.Mesh(new THREE.LatheGeometry(wall(.012,ly-lh/2,ly+lh/2,12),40,-ang/2,ang), new THREE.MeshStandardMaterial({map:ltex, transparent:true, roughness:.5, side:THREE.DoubleSide})); label.renderOrder=6; cup.add(label);
+
+  // Тапиока: простая физика шаров внутри конуса
+  const N=innerWidth<760?70:92, r=.108, P=new Float32Array(N*3), V=new Float32Array(N*3);
+  for(let i=0;i<N;i++){ const g=Math.random()*6.283, q=Math.random()*.45; P[i*3]=Math.cos(g)*q; P[i*3+1]=Y0+.3+i/N*2.2; P[i*3+2]=Math.sin(g)*q; }
+  const pearls = new THREE.InstancedMesh(new THREE.SphereGeometry(r,20,14), new THREE.MeshPhysicalMaterial({color:0x2a0f08, roughness:.22, clearcoat:1, envMapIntensity:1.3}), N); pearls.renderOrder=1; pearls.frustumCulled=false; cup.add(pearls);
+  let spin=0, stir=0; const down=new THREE.Vector3(), q=new THREE.Quaternion();
+  function step(dt){
+    down.set(0,-1,0).applyQuaternion(q.copy(cup.quaternion).invert());
+    for(let i=0;i<N;i++){ const k=i*3; V[k]+=(down.x*3.4 - P[k+2]*spin*.9)*dt; V[k+1]+=down.y*3.4*dt; V[k+2]+=(down.z*3.4 + P[k]*spin*.9)*dt;
+      for(let j=0;j<3;j++){ V[k+j]*=.982; P[k+j]+=V[k+j]*dt; } }
+    for(let i=0;i<N;i++) for(let j=i+1;j<N;j++){ const a=i*3,b=j*3,dx=P[a]-P[b],dy=P[a+1]-P[b+1],dz=P[a+2]-P[b+2],d2=dx*dx+dy*dy+dz*dz;
+      if(d2<4*r*r&&d2>1e-8){ const d=Math.sqrt(d2),o=(2*r-d)/d*.5; P[a]+=dx*o;P[a+1]+=dy*o;P[a+2]+=dz*o;P[b]-=dx*o;P[b+1]-=dy*o;P[b+2]-=dz*o;
+        const vn=((V[a]-V[b])*dx+(V[a+1]-V[b+1])*dy+(V[a+2]-V[b+2])*dz)/d2; if(vn<0) for(let m=0;m<3;m++){ const f=vn*(m?m>1?dz:dy:dx)*.6; V[a+m]-=f; V[b+m]+=f; } } }
+    for(let i=0;i<N;i++){ const k=i*3, floor=Y0+.08+r, ceil=LT-r; if(P[k+1]<floor){P[k+1]=floor; V[k+1]*=-.15; V[k]*=.94; V[k+2]*=.94} if(P[k+1]>ceil){P[k+1]=ceil; V[k+1]*=-.2}
+      const m=R(P[k+1])-.055-r, h=Math.hypot(P[k],P[k+2]); if(h>m){ const nx=P[k]/h,nz=P[k+2]/h,vn=V[k]*nx+V[k+2]*nz; P[k]=nx*m;P[k+2]=nz*m; if(vn>0){V[k]-=1.2*vn*nx;V[k+2]-=1.2*vn*nz} } }
+  }
+  const M=new THREE.Matrix4(); const place=()=>{ for(let i=0;i<N;i++) pearls.setMatrixAt(i, M.makeTranslation(P[i*3],P[i*3+1],P[i*3+2])); pearls.instanceMatrix.needsUpdate=true; };
+  function shake(f=1){ stir=1; for(let i=0;i<N;i++){ V[i*3]+=(Math.random()-.5)*3*f; V[i*3+1]+=(1.2+Math.random()*3.2)*f; V[i*3+2]+=(Math.random()-.5)*3*f; } }
+  addEventListener('drink', () => { if(!reduced) shake(.75); });
+
+  // Вращение пальцем или мышью; короткое нажатие взбалтывает
+  let rot=0, vel=0, drag=null;
+  canvas.addEventListener('pointerdown', e => { drag={x:e.clientX, m:0}; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => { if(!drag) return; const dx=e.clientX-drag.x; drag.x=e.clientX; drag.m+=Math.abs(dx); vel=dx*.011; rot+=vel; });
+  const end = tap => { if(drag && tap && drag.m<6) shake(1.1); drag=null; };
+  canvas.addEventListener('pointerup', () => end(true)); canvas.addEventListener('pointercancel', () => end(false));
+
+  let scaleBase=1;
+  function size(){ const w=canvas.clientWidth,h=canvas.clientHeight; renderer.setSize(w,h,false); cam.aspect=w/h; cam.position.set(0,.55,w<760?13.4:10.6); cam.lookAt(0,w<760?-.12:.28,0); cam.updateProjectionMatrix(); scaleBase=w<760?.92:1; }
+  addEventListener('resize', size); size();
+
+  // Цвета считаются от прокрутки, поэтому страница и напиток перетекают вместе
+  const pal = HERO.map(d => ({bg:new THREE.Color(d.bg), c:d.c.map(x => new THREE.Color(x)), cap:d.cap})), bg=new THREE.Color(); let pos=progress();
+  function tint(){ const i=Math.min(HERO.length-1,Math.floor(pos)), j=Math.min(HERO.length-1,i+1), f=THREE.MathUtils.smoothstep(pos-i,.25,.75), A=pal[i], B=pal[j];
+    u.a.value.lerpColors(A.c[0],B.c[0],f); u.b.value.lerpColors(A.c[1],B.c[1],f); u.c.value.lerpColors(A.c[2],B.c[2],f); u.cap.value=THREE.MathUtils.lerp(A.cap,B.cap,f);
+    baseMat.color.copy(u.a.value).multiplyScalar(.8); topMat.color.copy(u.c.value).lerp(new THREE.Color(1,.95,.86),u.cap.value); document.body.style.setProperty('--bg','#'+bg.lerpColors(A.bg,B.bg,f).getHexString()); }
+
+  if(reduced) for(let i=0;i<500;i++) step(1/90);
+  let last=performance.now(), seen=true;
+  new IntersectionObserver(([e]) => { seen=e.isIntersecting; }).observe(canvas);
+  renderer.setAnimationLoop(now => {
+    const dt=Math.min(.033,(now-last)/1000); last=now; if(!seen) return;
+    pos += (progress()-pos)*(reduced?1:Math.min(1,dt*7)); tint();
+    if(!drag){ vel*=.95; rot+=vel; if(!reduced) rot+=(Math.round(rot/6.2832)*6.2832-rot)*dt*.9; }
+    cup.rotation.set(.05, rot + (reduced?0:Math.sin(now*.0005)*.28), reduced?-.08:-.08+Math.sin(now*.0007)*.05);
+    cup.position.y = reduced?0:Math.sin(now*.0011)*.05; cup.scale.setScalar(scaleBase);
+    spin = THREE.MathUtils.clamp(vel*40,-6,6); stir*=.985; u.stir.value=stir; u.t.value=reduced?0:now*.001;
+    step(dt/2); step(dt/2); place(); renderer.render(scene,cam);
+  });
+  window.__ready = true;
+} catch(err) { console.error(err); $('#nogl').style.display='block'; }
+</script>
+</body>
+</html>
